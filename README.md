@@ -1,10 +1,26 @@
 # College Projects
 
-BSCS projects from the University of Negros Occidental–Recoletos, College of Information Technology.
+Projects from the BS Computer Science program at the University of Negros Occidental–Recoletos (UNO-R), College of Information Technology.
 
-| Folder | Course | What it is |
+## Projects
+
+| Project | Course | Stack | Summary |
+| --- | --- | --- | --- |
+| [Newick CFG Parser](projects/newick-cfg-parser/) | Automata and Compiler Theories and Formal Languages (CSP20253X) | Python 3.11, standard library only | Validates Newick-format phylogenetic trees with a context-free grammar and a pushdown automaton, with no parsing or automata libraries. Includes grammar simplification, Chomsky and Greibach normal forms, CYK, DFA minimisation, Myhill–Nerode and a pumping-lemma check. 112 catalogued test cases, all passing. |
+
+## Study notes
+
+| Notes | Course | Covers |
 | --- | --- | --- |
-| [newick-cfg-parser](newick-cfg-parser/) | Automata and Compiler Theories and Formal Languages (CSP20253X) | Context-free-grammar-based parser that validates Newick phylogenetic trees, with grammar simplification, normal forms, a pushdown automaton and DFA minimisation. Group: Castañeda, Pineda, Robles. |
-| [automata-final-study-guide](automata-final-study-guide/) | Automata and Compiler Theories and Formal Languages | Final term study guide: derivations, CFG simplification, grammar–automaton conversion, shift-reduce, FIRST/FOLLOW, LL(1) and predictive parsing. |
+| [Automata Final Term Study Guide](study-notes/automata-final-study-guide/) | Automata and Compiler Theories and Formal Languages | Leftmost and rightmost derivations, parse trees, CFG simplification, regular grammar and finite automaton conversion, shift-reduce parsing, FIRST and FOLLOW sets, LL(1) tables, predictive parsing |
 
-The Newick parser was copied from its original repository as a snapshot. Its full commit history, which is the record of each member's contributions, stays in the original repository.
+## Repository layout
+
+```
+projects/       one folder per project, each with its own README
+study-notes/    course review material
+```
+
+## Notes
+
+Group projects list every member and their assigned area in the project's own README. The Newick CFG Parser was copied here from its original repository; its full commit history stays there.
