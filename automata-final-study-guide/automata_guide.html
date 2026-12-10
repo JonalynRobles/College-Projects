@@ -1,0 +1,437 @@
+<html>
+<head><meta charset="utf-8"><title>Automata Final Term Study Guide</title></head>
+<body>
+
+<h1>Automata Final Term Study Guide</h1>
+<p><i>Automata and Compiler Theories and Formal Languages, based on Memorandum No. AutomataFinalTerm08 (SY 2026–2027). Prepared for Carl Marie I. Castañeda, K31.</i></p>
+
+<h2>How to use this guide in 3 hours</h2>
+<p>The memo lists 8 skills that the quiz and the Final Exam are built on. Every one of them is a <b>procedure</b>: you are given a grammar or an automaton and asked to carry out steps and show your work. You don't need to understand the whole course to score well. You need to be able to run these 8 procedures on paper.</p>
+<p>For each part: read the rules, follow the worked example line by line, then cover the answer and redo it yourself. Only open the matching video if a step still doesn't make sense (watch at 1.5x, from the start of the video, since some links jump to a timestamp).</p>
+
+<table border="1" cellpadding="4">
+<tr><th>Time</th><th>Part</th><th>Goal</th></tr>
+<tr><td>0:00–0:15</td><td>Part 0: Vocabulary</td><td>Know what a grammar, terminal, nonterminal and production are</td></tr>
+<tr><td>0:15–0:40</td><td>Part 1: Derivations and parse trees</td><td>Write leftmost and rightmost derivations, draw a parse tree</td></tr>
+<tr><td>0:40–1:15</td><td>Part 2: CFG simplification</td><td>Remove null productions, unit productions, useless symbols</td></tr>
+<tr><td>1:15–1:35</td><td>Part 3: Regular grammar and finite automata</td><td>Convert in both directions</td></tr>
+<tr><td>1:35–1:40</td><td>Break</td><td>Stand up, drink water</td></tr>
+<tr><td>1:40–1:55</td><td>Part 4: Shift-reduce parsing</td><td>Fill a stack / input / action table</td></tr>
+<tr><td>1:55–2:25</td><td>Part 5: FIRST and FOLLOW</td><td>Compute both sets with the rules</td></tr>
+<tr><td>2:25–2:45</td><td>Part 6: LL(1) parsing table</td><td>Fill the table and spot conflicts</td></tr>
+<tr><td>2:45–3:00</td><td>Part 7: Predictive parsing</td><td>Trace the stack until accept</td></tr>
+<tr><td>Extra time</td><td>Practice set</td><td>Answers are at the end of the doc</td></tr>
+</table>
+
+<h2>Part 0: Vocabulary you need first</h2>
+<ul>
+<li><b>Grammar G = (V, T, P, S).</b> V is the set of nonterminals (variables, written in capitals: S, A, B, E). T is the set of terminals (the actual symbols of strings: a, b, 0, 1, id, +). P is the set of productions (rules). S is the start symbol.</li>
+<li><b>Production</b> A → α means "A can be replaced by α". A → a | b is shorthand for two productions, A → a and A → b.</li>
+<li><b>ε (epsilon)</b> is the empty string. A → ε is a <b>null production</b>.</li>
+<li><b>Derivation</b>: a sequence of replacements starting from S. One step is written ⇒, many steps ⇒*. Each in-between string is a <b>sentential form</b>.</li>
+<li><b>Context-free grammar (CFG)</b>: every production has exactly one nonterminal on the left side.</li>
+<li><b>Regular grammar</b>: a restricted CFG. Right-linear form: A → aB, A → a, or A → ε (at most one nonterminal, always at the right end). Left-linear form puts the nonterminal at the left end: A → Ba.</li>
+<li><b>Finite automaton (FA)</b> M = (Q, Σ, δ, q0, F): states Q, input alphabet Σ, transition function δ, start state q0, set of final (accepting) states F. Regular grammars and finite automata describe exactly the same languages, which is why you can convert between them.</li>
+<li><b>Parser</b>: a program that checks if a string belongs to a grammar's language. <b>Top-down</b> parsers start from S and expand (LL(1), predictive parsing). <b>Bottom-up</b> parsers start from the string and reduce back to S (shift-reduce).</li>
+</ul>
+
+<h2>Part 1: Leftmost and rightmost derivations, and parse trees</h2>
+<p>Videos 1, 8, 9, 10, 11.</p>
+
+<h3>Rules</h3>
+<ul>
+<li><b>Leftmost derivation (LMD)</b>: at every step, replace the <b>leftmost</b> nonterminal in the current string.</li>
+<li><b>Rightmost derivation (RMD)</b>: at every step, replace the <b>rightmost</b> nonterminal.</li>
+<li>The memo says to "show each production application and identify the nonterminal replaced at every step". The safest format is a table with columns: step, sentential form, nonterminal replaced, production used.</li>
+<li><b>Universality of leftmost derivations</b> (Video 1): if a string can be derived at all, it can be derived using only leftmost steps (and also using only rightmost steps). The order in which you replace nonterminals does not change which strings the grammar generates. Every parse tree corresponds to exactly one LMD and exactly one RMD.</li>
+<li><b>Ambiguous grammar</b>: some string has two different parse trees, which is the same as having two different LMDs.</li>
+</ul>
+
+<h3>Worked example 1</h3>
+<p>Grammar: E → E + E | E * E | id. String: <b>id + id * id</b></p>
+<p><b>Leftmost derivation</b></p>
+<table border="1" cellpadding="4">
+<tr><th>Step</th><th>Sentential form</th><th>Nonterminal replaced</th><th>Production used</th></tr>
+<tr><td>0</td><td>E</td><td>(start)</td><td></td></tr>
+<tr><td>1</td><td>E + E</td><td>E (the only one)</td><td>E → E + E</td></tr>
+<tr><td>2</td><td>id + E</td><td>first E</td><td>E → id</td></tr>
+<tr><td>3</td><td>id + E * E</td><td>E (the only one left)</td><td>E → E * E</td></tr>
+<tr><td>4</td><td>id + id * E</td><td>first E</td><td>E → id</td></tr>
+<tr><td>5</td><td>id + id * id</td><td>last E</td><td>E → id</td></tr>
+</table>
+<p><b>Rightmost derivation</b></p>
+<table border="1" cellpadding="4">
+<tr><th>Step</th><th>Sentential form</th><th>Nonterminal replaced</th><th>Production used</th></tr>
+<tr><td>0</td><td>E</td><td>(start)</td><td></td></tr>
+<tr><td>1</td><td>E + E</td><td>E</td><td>E → E + E</td></tr>
+<tr><td>2</td><td>E + E * E</td><td>rightmost E</td><td>E → E * E</td></tr>
+<tr><td>3</td><td>E + E * id</td><td>rightmost E</td><td>E → id</td></tr>
+<tr><td>4</td><td>E + id * id</td><td>rightmost E</td><td>E → id</td></tr>
+<tr><td>5</td><td>id + id * id</td><td>last E</td><td>E → id</td></tr>
+</table>
+<p>Both derivations give the same parse tree:</p>
+<pre style="font-family: 'Courier New'">
+          E
+        / | \
+       E  +  E
+       |   / | \
+      id  E  *  E
+          |     |
+         id    id
+</pre>
+<p>This grammar is <b>ambiguous</b>: you could also start with E → E * E and get a second tree with * at the root. If an exam question asks "is the grammar ambiguous?", showing two different LMDs (or two trees) for one string is the proof.</p>
+
+<h3>Worked example 2</h3>
+<p>Grammar: S → aAS | a, A → SbA | SS | ba. String: <b>aabbaa</b></p>
+<p><b>LMD:</b> S ⇒ aAS ⇒ aSbAS ⇒ aabAS ⇒ aabbaS ⇒ aabbaa</p>
+<p>(Productions used: S → aAS, A → SbA, S → a, A → ba, S → a)</p>
+<p><b>RMD:</b> S ⇒ aAS ⇒ aAa ⇒ aSbAa ⇒ aSbbaa ⇒ aabbaa</p>
+<p>(Productions used: S → aAS, S → a, A → SbA, A → ba, S → a)</p>
+<pre style="font-family: 'Courier New'">
+        S
+      / | \
+     a  A  S
+      / | \  \
+     S  b  A  a
+     |    / \
+     a   b   a
+</pre>
+
+<h3>How to build a parse tree from a derivation</h3>
+<ol>
+<li>The root is the start symbol.</li>
+<li>Go through the derivation one step at a time. For each step A → X1 X2 ... Xn, give the node A the children X1, X2, ..., Xn in order, left to right.</li>
+<li>For an LMD, you always expand the leftmost unexpanded nonterminal leaf. For an RMD, the rightmost one. For an unambiguous grammar both give the same final tree; only the order of drawing differs.</li>
+<li>Check: reading the leaves left to right (the <b>yield</b>) must give exactly the input string. ε leaves are skipped.</li>
+</ol>
+
+<h2>Part 2: Simplifying (cleaning up) a CFG</h2>
+<p>Videos 2, 3, 4, 5.</p>
+<p>The goal is an equivalent grammar with no wasted rules. Do the three removals in this order: <b>(1) null productions, (2) unit productions, (3) useless symbols</b>. Each earlier step can create new problems for the later ones, so this order means you only go through once. If your class materials use a different order, follow the class.</p>
+
+<h3>2.1 Removing null (ε) productions</h3>
+<ol>
+<li><b>Find the nullable nonterminals.</b> A is nullable if A → ε, or if A → B1B2...Bk where every Bi is nullable. Repeat until nothing new is added.</li>
+<li><b>Rewrite every production.</b> For each production containing nullable symbols, add every version you get by deleting any combination of those nullable symbols (keep the original too).</li>
+<li><b>Delete all A → ε productions.</b> Never add a new A → ε while doing step 2.</li>
+<li>If the start symbol S was nullable, the new grammar generates the same language minus ε. Some books then add a new start S0 → S | ε to keep ε.</li>
+</ol>
+<p><b>Worked example.</b> S → ABAC, A → aA | ε, B → bB | ε, C → c</p>
+<p>Nullable: A (A → ε), B (B → ε). C is not, so S is not.</p>
+<p>S → ABAC has three nullable positions: A (first), B, A (second). Remove every combination:</p>
+<table border="1" cellpadding="4">
+<tr><th>Removed</th><th>Result</th></tr>
+<tr><td>nothing</td><td>ABAC</td></tr>
+<tr><td>first A</td><td>BAC</td></tr>
+<tr><td>B</td><td>AAC</td></tr>
+<tr><td>second A</td><td>ABC</td></tr>
+<tr><td>first A and B</td><td>AC</td></tr>
+<tr><td>first A and second A</td><td>BC</td></tr>
+<tr><td>B and second A</td><td>AC (duplicate)</td></tr>
+<tr><td>all three</td><td>C</td></tr>
+</table>
+<p><b>Answer:</b></p>
+<p>S → ABAC | BAC | AAC | ABC | AC | BC | C<br>A → aA | a<br>B → bB | b<br>C → c</p>
+
+<h3>2.2 Removing unit productions</h3>
+<p>A unit production has a single nonterminal on the right: A → B.</p>
+<ol>
+<li>For each nonterminal A, list every B that A can reach using only unit productions (A ⇒ B ⇒ C ... ).</li>
+<li>For each such B, copy B's <b>non-unit</b> productions into A.</li>
+<li>Delete all the unit productions.</li>
+</ol>
+<p><b>Worked example.</b> S → 0A | 1B | C, A → 0S | 00, B → 1 | A, C → 01</p>
+<p>Unit productions: S → C and B → A.</p>
+<ul>
+<li>S reaches C by units. C's non-unit productions: 01. So S gets 01.</li>
+<li>B reaches A by units. A's non-unit productions: 0S, 00. So B gets 0S and 00.</li>
+</ul>
+<p><b>Answer:</b></p>
+<p>S → 0A | 1B | 01<br>A → 0S | 00<br>B → 1 | 0S | 00<br>C → 01</p>
+<p>Notice C can no longer be reached from S. That is a useless symbol, which the next step removes.</p>
+
+<h3>2.3 Removing useless symbols</h3>
+<p>A symbol is useless if it is <b>non-generating</b> (it can never turn into a string of terminals) or <b>unreachable</b> (it can never appear in a derivation from S).</p>
+<ol>
+<li><b>First remove non-generating symbols.</b> Every terminal is generating. A nonterminal is generating if it has a production whose right side is made only of generating symbols. Repeat until nothing new is added. Delete every production that uses a non-generating symbol.</li>
+<li><b>Then remove unreachable symbols.</b> Start from S. Anything on the right side of a reachable nonterminal's production is reachable. Repeat. Delete the productions of every unreachable nonterminal.</li>
+</ol>
+<p><b>The order matters.</b> Example: S → AB | a, A → b.</p>
+<ul>
+<li>Correct order: B has no productions, so it is non-generating. Delete S → AB. Now S → a, A → b. Then A is unreachable, delete it. Final: <b>S → a</b>.</li>
+<li>Wrong order: if you check reachability first, S, A and B are all reachable, so nothing is deleted. Then you delete B and S → AB, and you are left with A → b, which is useless but still there.</li>
+</ul>
+<p><b>Worked example.</b> S → aS | A | C, A → a, B → aa, C → aCb</p>
+<ul>
+<li>Generating: A (A → a), B (B → aa), S (S → A). C is not generating, since every C production contains C again. Delete C and S → C.</li>
+<li>Now S → aS | A, A → a, B → aa. Reachable from S: S, A. B is unreachable. Delete it.</li>
+</ul>
+<p><b>Answer:</b> S → aS | A, A → a. (If you also remove the unit production S → A, you get S → aS | a.)</p>
+
+<h2>Part 3: Regular grammar and finite automaton conversion</h2>
+<p>Videos 6, 7.</p>
+
+<h3>3.1 Regular grammar to finite automaton (right-linear grammar)</h3>
+<ol>
+<li>Make one state for each nonterminal. The start symbol's state is the start state.</li>
+<li>Add one extra final state, call it F.</li>
+<li>For each A → aB, draw a transition from A to B on a.</li>
+<li>For each A → a, draw a transition from A to F on a.</li>
+<li>For each A → ε, make A a final state.</li>
+</ol>
+<p><b>Worked example.</b> S → aS | bA, A → bA | a</p>
+<table border="1" cellpadding="4">
+<tr><th>Production</th><th>Transition</th></tr>
+<tr><td>S → aS</td><td>δ(S, a) = S (loop on S)</td></tr>
+<tr><td>S → bA</td><td>δ(S, b) = A</td></tr>
+<tr><td>A → bA</td><td>δ(A, b) = A (loop on A)</td></tr>
+<tr><td>A → a</td><td>δ(A, a) = F</td></tr>
+</table>
+<p>States {S, A, F}, start S, final {F}. The language is a*b+a: some a's, at least one b, then one a.</p>
+<pre style="font-family: 'Courier New'">
+   a         b
+  ┌─┐       ┌─┐
+  ▼ │   b   ▼ │   a
+→ (S) ────→ (A) ────→ ((F))
+</pre>
+<p>Double parentheses mean a final state.</p>
+
+<h3>3.2 Finite automaton to regular grammar</h3>
+<ol>
+<li>Make one nonterminal for each state. The start state becomes the start symbol.</li>
+<li>For each transition from p to q on a, write p → aq.</li>
+<li>For each final state q, write q → ε. (Alternative that avoids ε: for each transition from p to a final state q on a, also write p → a.)</li>
+</ol>
+<p><b>Worked example.</b> DFA with states q0 (start) and q1 (final):</p>
+<table border="1" cellpadding="4">
+<tr><th>State</th><th>on 0</th><th>on 1</th></tr>
+<tr><td>→ q0</td><td>q0</td><td>q1</td></tr>
+<tr><td>* q1 (final)</td><td>q1</td><td>q0</td></tr>
+</table>
+<p><b>Answer (with ε):</b> Q0 → 0Q0 | 1Q1, Q1 → 0Q1 | 1Q0 | ε</p>
+<p><b>Answer (without ε):</b> Q0 → 0Q0 | 1Q1 | 1, Q1 → 0Q1 | 1Q0 | 0</p>
+<p>This accepts strings with an odd number of 1s.</p>
+<p><b>Left-linear grammars</b> (A → Ba): one standard method is to reverse every right side to get a right-linear grammar, build its FA, then reverse the FA (flip all arrows, swap start and final states). Check which method your class used if this comes up.</p>
+
+<h2>Part 4: Bottom-up parsing with shift-reduce</h2>
+<p>Video 12.</p>
+<h3>Rules</h3>
+<ul>
+<li>Use a stack that starts with $ and an input that ends with $.</li>
+<li><b>Shift</b>: move the next input symbol onto the stack.</li>
+<li><b>Reduce</b>: if the top of the stack matches the right side of a production (a <b>handle</b>), pop it and push the left side.</li>
+<li><b>Accept</b>: the stack is $S (start symbol only) and the input is $.</li>
+<li><b>Error</b>: no shift or reduce is possible.</li>
+<li>A <b>shift-reduce conflict</b> is when both a shift and a reduce are possible. A <b>reduce-reduce conflict</b> is when two different reductions are possible.</li>
+<li>Reading the reductions from the bottom of your table up gives a rightmost derivation. That is why shift-reduce is called "rightmost derivation in reverse".</li>
+</ul>
+<p>The memo asks you to trace three columns: <b>stack, remaining input, action</b>.</p>
+
+<h3>Worked example</h3>
+<p>Grammar: E → E + T | T, T → T * F | F, F → (E) | id. Input: <b>id * id</b></p>
+<table border="1" cellpadding="4">
+<tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>$</td><td>id * id $</td><td>shift</td></tr>
+<tr><td>$ id</td><td>* id $</td><td>reduce F → id</td></tr>
+<tr><td>$ F</td><td>* id $</td><td>reduce T → F</td></tr>
+<tr><td>$ T</td><td>* id $</td><td>shift</td></tr>
+<tr><td>$ T *</td><td>id $</td><td>shift</td></tr>
+<tr><td>$ T * id</td><td>$</td><td>reduce F → id</td></tr>
+<tr><td>$ T * F</td><td>$</td><td>reduce T → T * F</td></tr>
+<tr><td>$ T</td><td>$</td><td>reduce E → T</td></tr>
+<tr><td>$ E</td><td>$</td><td>accept</td></tr>
+</table>
+<p>Why not reduce E → T at row 4 (stack $ T)? Because the next input is *, and T * F needs the T to still be on the stack. A useful habit: before reducing, look at the next input symbol and ask whether the reduction still lets you finish the string.</p>
+
+<h2>Part 5: FIRST and FOLLOW sets</h2>
+<p>Video 13. These are needed for Parts 6 and 7, so do not skip this.</p>
+
+<h3>FIRST rules</h3>
+<p>FIRST(X) = the set of terminals that can appear first in any string derived from X.</p>
+<ol>
+<li>If X is a terminal, FIRST(X) = {X}.</li>
+<li>If X → ε, add ε to FIRST(X).</li>
+<li>If X → Y1 Y2 ... Yk: add FIRST(Y1) without ε. If Y1 can be ε, also add FIRST(Y2) without ε. Keep going while the symbols can be ε. If all of Y1 ... Yk can be ε, add ε.</li>
+</ol>
+
+<h3>FOLLOW rules</h3>
+<p>FOLLOW(A) = the set of terminals that can appear immediately to the right of A. FOLLOW never contains ε.</p>
+<ol>
+<li>Put $ in FOLLOW(start symbol).</li>
+<li>For A → αBβ: add FIRST(β) without ε to FOLLOW(B).</li>
+<li>For A → αB, or A → αBβ where β can be ε: add everything in FOLLOW(A) to FOLLOW(B).</li>
+</ol>
+<p>Work through the productions repeatedly until no set changes.</p>
+
+<h3>Worked example (the standard expression grammar)</h3>
+<p>E → T E'<br>E' → + T E' | ε<br>T → F T'<br>T' → * F T' | ε<br>F → ( E ) | id</p>
+<table border="1" cellpadding="4">
+<tr><th>Nonterminal</th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>E</td><td>{ (, id }</td><td>{ ), $ }</td></tr>
+<tr><td>E'</td><td>{ +, ε }</td><td>{ ), $ }</td></tr>
+<tr><td>T</td><td>{ (, id }</td><td>{ +, ), $ }</td></tr>
+<tr><td>T'</td><td>{ *, ε }</td><td>{ +, ), $ }</td></tr>
+<tr><td>F</td><td>{ (, id }</td><td>{ *, +, ), $ }</td></tr>
+</table>
+<p><b>Where each FOLLOW comes from (write this reasoning in your answer):</b></p>
+<ul>
+<li>FOLLOW(E): $ because E is the start symbol; ) from F → ( E ).</li>
+<li>FOLLOW(E'): E' is at the end of E → T E', so it gets FOLLOW(E) = { ), $ }.</li>
+<li>FOLLOW(T): in E → T E', T is followed by E', so add FIRST(E') without ε = { + }. E' can be ε, so also add FOLLOW(E) = { ), $ }.</li>
+<li>FOLLOW(T'): T' is at the end of T → F T', so it gets FOLLOW(T).</li>
+<li>FOLLOW(F): in T → F T', add FIRST(T') without ε = { * }. T' can be ε, so add FOLLOW(T) = { +, ), $ }.</li>
+</ul>
+
+<h3>Before building an LL(1) table: two fixes</h3>
+<ul>
+<li><b>Left recursion</b> (A → Aα | β) breaks top-down parsing. Replace it with A → βA' and A' → αA' | ε. That is how E → E + T | T became E → T E', E' → + T E' | ε.</li>
+<li><b>Left factoring</b>: if A → ab | ac share a prefix, rewrite as A → aA', A' → b | c.</li>
+</ul>
+
+<h2>Part 6: Building an LL(1) parsing table</h2>
+<p>Video 14.</p>
+<h3>Rules</h3>
+<p>Rows are nonterminals. Columns are terminals plus $. For each production A → α:</p>
+<ol>
+<li>For each terminal a in FIRST(α), put A → α in cell M[A, a].</li>
+<li>If ε is in FIRST(α), put A → α in M[A, b] for every b in FOLLOW(A) (including $ if it is there).</li>
+<li>Empty cells are errors.</li>
+<li>If any cell gets <b>two or more</b> productions, that is a <b>conflict</b> and the grammar is <b>not LL(1)</b>.</li>
+</ol>
+
+<h3>Worked example (same grammar as Part 5)</h3>
+<table border="1" cellpadding="4">
+<tr><th></th><th>id</th><th>+</th><th>*</th><th>(</th><th>)</th><th>$</th></tr>
+<tr><td><b>E</b></td><td>E → T E'</td><td></td><td></td><td>E → T E'</td><td></td><td></td></tr>
+<tr><td><b>E'</b></td><td></td><td>E' → + T E'</td><td></td><td></td><td>E' → ε</td><td>E' → ε</td></tr>
+<tr><td><b>T</b></td><td>T → F T'</td><td></td><td></td><td>T → F T'</td><td></td><td></td></tr>
+<tr><td><b>T'</b></td><td></td><td>T' → ε</td><td>T' → * F T'</td><td></td><td>T' → ε</td><td>T' → ε</td></tr>
+<tr><td><b>F</b></td><td>F → id</td><td></td><td></td><td>F → ( E )</td><td></td><td></td></tr>
+</table>
+<p>How the ε entries were placed: E' → ε goes under FOLLOW(E') = { ), $ }. T' → ε goes under FOLLOW(T') = { +, ), $ }. No cell has two entries, so this grammar is LL(1).</p>
+
+<h3>Spotting a conflict</h3>
+<p>Grammar S → aA | ab, A → c. FIRST(aA) = {a} and FIRST(ab) = {a}, so M[S, a] gets both S → aA and S → ab. Conflict, so not LL(1). Left factoring fixes it: S → aS', S' → A | b.</p>
+<p>Other common causes: left recursion, and an ε-production A → ε where FOLLOW(A) overlaps FIRST of another A production.</p>
+
+<h2>Part 7: Predictive (LL(1)) parsing with a stack</h2>
+<p>Video 15.</p>
+<h3>Rules</h3>
+<ul>
+<li>Start: stack is $ E (start symbol on top), input is the string followed by $.</li>
+<li>If the top of stack is a <b>terminal</b> and it equals the current input symbol: <b>match</b> (pop it and move to the next input symbol). If it doesn't equal it: error.</li>
+<li>If the top is a <b>nonterminal</b> A and the current input is a: look up M[A, a]. If it holds A → X1 X2 ... Xn, pop A and push Xn ... X2 X1, so that X1 ends up on top (<b>push the right side in reverse</b>). For A → ε, just pop A. If the cell is empty: error.</li>
+<li><b>Accept</b> when the stack is $ and the input is $.</li>
+</ul>
+<p>The memo asks you to trace <b>stack, input, production chosen, and final outcome</b>.</p>
+
+<h3>Worked example: input id + id * id</h3>
+<p>Stack is written with the top on the right.</p>
+<table border="1" cellpadding="4">
+<tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>$ E</td><td>id + id * id $</td><td>E → T E'</td></tr>
+<tr><td>$ E' T</td><td>id + id * id $</td><td>T → F T'</td></tr>
+<tr><td>$ E' T' F</td><td>id + id * id $</td><td>F → id</td></tr>
+<tr><td>$ E' T' id</td><td>id + id * id $</td><td>match id</td></tr>
+<tr><td>$ E' T'</td><td>+ id * id $</td><td>T' → ε</td></tr>
+<tr><td>$ E'</td><td>+ id * id $</td><td>E' → + T E'</td></tr>
+<tr><td>$ E' T +</td><td>+ id * id $</td><td>match +</td></tr>
+<tr><td>$ E' T</td><td>id * id $</td><td>T → F T'</td></tr>
+<tr><td>$ E' T' F</td><td>id * id $</td><td>F → id</td></tr>
+<tr><td>$ E' T' id</td><td>id * id $</td><td>match id</td></tr>
+<tr><td>$ E' T'</td><td>* id $</td><td>T' → * F T'</td></tr>
+<tr><td>$ E' T' F *</td><td>* id $</td><td>match *</td></tr>
+<tr><td>$ E' T' F</td><td>id $</td><td>F → id</td></tr>
+<tr><td>$ E' T' id</td><td>id $</td><td>match id</td></tr>
+<tr><td>$ E' T'</td><td>$</td><td>T' → ε</td></tr>
+<tr><td>$ E'</td><td>$</td><td>E' → ε</td></tr>
+<tr><td>$</td><td>$</td><td><b>accept</b></td></tr>
+</table>
+<p>Final outcome: the string is <b>accepted</b>. The productions in the Action column, read top to bottom, form a leftmost derivation of the string. That is the link back to Part 1.</p>
+
+<h2>Practice set</h2>
+<p>Try each one on paper before checking the answers in the next section.</p>
+<ol>
+<li>Grammar S → AB, A → aA | a, B → bB | b. Give the LMD and RMD of <b>aabb</b>, and draw the parse tree.</li>
+<li>Remove null productions: S → aSb | aAb, A → bA | ε.</li>
+<li>Remove useless symbols: S → AB | CA, A → a, B → BC | AB, C → aB | b.</li>
+<li>Convert to an FA: S → 0A | 1S, A → 1S | 0.</li>
+<li>Convert this DFA to a regular grammar: states p (start), q (final). δ(p, a) = q, δ(p, b) = p, δ(q, a) = q, δ(q, b) = p.</li>
+<li>Shift-reduce parse <b>32423</b> with E → 2E2 | 3E3 | 4.</li>
+<li>Compute FIRST and FOLLOW: S → aBDh, B → cC, C → bC | ε, D → EF, E → g | ε, F → f | ε.</li>
+<li>Is S → iEtS | iEtSeS | a, E → b LL(1)? Why or why not?</li>
+</ol>
+
+<h2>Practice answers</h2>
+<p><b>1.</b> LMD: S ⇒ AB ⇒ aAB ⇒ aaB ⇒ aabB ⇒ aabb. RMD: S ⇒ AB ⇒ AbB ⇒ Abb ⇒ aAbb ⇒ aabb.</p>
+<pre style="font-family: 'Courier New'">
+         S
+       /   \
+      A     B
+     / \   / \
+    a   A b   B
+        |     |
+        a     b
+</pre>
+<p><b>2.</b> Nullable: A. S → aSb | aAb | ab, A → bA | b.</p>
+<p><b>3.</b> Generating: A (A → a), C (C → b), S (S → CA). B is not generating: both B productions contain B. Delete B and every production using it: S → CA, A → a, C → b. Reachable from S: C, A. Answer: <b>S → CA, A → a, C → b</b>.</p>
+<p><b>4.</b> States S (start), A, F (final). δ(S, 0) = A, δ(S, 1) = S, δ(A, 1) = S, δ(A, 0) = F.</p>
+<p><b>5.</b> P → aQ | bP, Q → aQ | bP | ε (or without ε: P → aQ | bP | a, Q → aQ | bP | a). Language: strings over {a, b} ending in a.</p>
+<p><b>6.</b></p>
+<table border="1" cellpadding="4">
+<tr><th>Stack</th><th>Input</th><th>Action</th></tr>
+<tr><td>$</td><td>32423$</td><td>shift</td></tr>
+<tr><td>$3</td><td>2423$</td><td>shift</td></tr>
+<tr><td>$32</td><td>423$</td><td>shift</td></tr>
+<tr><td>$324</td><td>23$</td><td>reduce E → 4</td></tr>
+<tr><td>$32E</td><td>23$</td><td>shift</td></tr>
+<tr><td>$32E2</td><td>3$</td><td>reduce E → 2E2</td></tr>
+<tr><td>$3E</td><td>3$</td><td>shift</td></tr>
+<tr><td>$3E3</td><td>$</td><td>reduce E → 3E3</td></tr>
+<tr><td>$E</td><td>$</td><td>accept</td></tr>
+</table>
+<p><b>7.</b></p>
+<table border="1" cellpadding="4">
+<tr><th>Nonterminal</th><th>FIRST</th><th>FOLLOW</th></tr>
+<tr><td>S</td><td>{ a }</td><td>{ $ }</td></tr>
+<tr><td>B</td><td>{ c }</td><td>{ g, f, h }</td></tr>
+<tr><td>C</td><td>{ b, ε }</td><td>{ g, f, h }</td></tr>
+<tr><td>D</td><td>{ g, f, ε }</td><td>{ h }</td></tr>
+<tr><td>E</td><td>{ g, ε }</td><td>{ f, h }</td></tr>
+<tr><td>F</td><td>{ f, ε }</td><td>{ h }</td></tr>
+</table>
+<p>Key steps: FOLLOW(B) = FIRST(D) without ε, plus h because D can be ε. FOLLOW(C) = FOLLOW(B) because C is at the end of B → cC. FOLLOW(E) = FIRST(F) without ε, plus FOLLOW(D) because F can be ε.</p>
+<p><b>8.</b> No. Both S productions starting with i have FIRST = {i}, so M[S, i] gets two entries. Even after left factoring (S → iEtSS' | a, S' → eS | ε), M[S', e] gets both S' → eS and S' → ε, because e is in FOLLOW(S'). This is the "dangling else" problem.</p>
+
+<h2>Exam checklist</h2>
+<ul>
+<li>Show every intermediate step. The memo says your written work must show how you got the answer, so a correct final answer alone may lose points.</li>
+<li>Derivations: one replacement per line, and name the nonterminal and production used.</li>
+<li>Simplification: state the nullable / generating / reachable sets before rewriting.</li>
+<li>FIRST and FOLLOW: never put ε in a FOLLOW set; always put $ in FOLLOW of the start symbol.</li>
+<li>LL(1) table: ε-productions go under FOLLOW, not FIRST. Two entries in one cell means "not LL(1)".</li>
+<li>Predictive parsing: push right sides in reverse. Shift-reduce: reduce only when it still lets you finish.</li>
+</ul>
+
+<h2>Video links from the memo</h2>
+<table border="1" cellpadding="4">
+<tr><th>No.</th><th>Topic</th><th>Part in this guide</th></tr>
+<tr><td>1</td><td><a href="https://www.youtube.com/watch?v=vM9vkD0OdVw&amp;t=690s">Universality of Leftmost Derivations</a></td><td>Part 1</td></tr>
+<tr><td>2</td><td><a href="https://www.youtube.com/watch?v=V6m1uRUUZT0&amp;t=107s">Cleaning-Up Context-Free Grammars</a></td><td>Part 2</td></tr>
+<tr><td>3</td><td><a href="https://www.youtube.com/watch?v=l2vy8qtIFh8&amp;t=1490s">Removing Useless Symbols</a></td><td>Part 2.3</td></tr>
+<tr><td>4</td><td><a href="https://www.youtube.com/watch?v=JWo25Mzr8xw&amp;t=10s">Reduction of Null Productions</a></td><td>Part 2.1</td></tr>
+<tr><td>5</td><td><a href="https://www.youtube.com/watch?v=XnemTPtfa38&amp;t=759s">Removal of Unit Productions</a></td><td>Part 2.2</td></tr>
+<tr><td>6</td><td><a href="https://www.youtube.com/watch?v=5V_PIXi_XAs&amp;t=68s">Convert Regular Grammar to Finite Automaton</a></td><td>Part 3.1</td></tr>
+<tr><td>7</td><td><a href="https://www.youtube.com/watch?v=9lnpjUA0oFk">Convert Finite Automaton to Regular Grammar</a></td><td>Part 3.2</td></tr>
+<tr><td>8</td><td><a href="https://www.youtube.com/watch?v=OUEUxg95G7c&amp;t=4s">Leftmost Derivation (LMD)</a></td><td>Part 1</td></tr>
+<tr><td>9</td><td><a href="https://www.youtube.com/watch?v=851yARoOopc">Rightmost Derivation (RMD)</a></td><td>Part 1</td></tr>
+<tr><td>10</td><td><a href="https://www.youtube.com/watch?v=JKOlACyzwLA&amp;t=162s">Parse Tree Using LMD</a></td><td>Part 1</td></tr>
+<tr><td>11</td><td><a href="https://www.youtube.com/watch?v=oTQqrNdNGC4&amp;t=70s">Parse Tree Using RMD</a></td><td>Part 1</td></tr>
+<tr><td>12</td><td><a href="https://www.youtube.com/watch?v=Bjakt5-kk_c&amp;t=3s">Shift-Reduce Parsing</a></td><td>Part 4</td></tr>
+<tr><td>13</td><td><a href="https://www.youtube.com/watch?v=NRPWlBJLldU">Computing FIRST and FOLLOW Sets</a></td><td>Part 5</td></tr>
+<tr><td>14</td><td><a href="https://www.youtube.com/watch?v=foRTyJezOfY&amp;t=260s">Constructing an LL(1) Parsing Table</a></td><td>Part 6</td></tr>
+<tr><td>15</td><td><a href="https://www.youtube.com/watch?v=paHEbO0o5F4">Predictive Parsing Using a Stack</a></td><td>Part 7</td></tr>
+</table>
+
+</body>
+</html>
